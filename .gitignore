@@ -1,7 +1,6 @@
 __pycache__/
 *.pyc
 .env
-cache/
 evaluation_logs/
 results/
 logs/
