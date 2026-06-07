@@ -1,0 +1,28 @@
+services:
+  pageindex-rag:
+    build: .
+    ports:
+      - "${PORT:-8000}:${PORT:-8000}"
+    env_file:
+      - .env
+    environment:
+      PORT: ${PORT:-8000}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
+      PERSIST_UPLOADS: ${PERSIST_UPLOADS:-false}
+      UPLOAD_DIR: /app/workspace_documents
+      STATIC_DIR: /app/app/static
+    volumes:
+      - pageindex-cache:/app/cache
+      - pageindex-uploads:/app/workspace_documents
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/api/health' % os.environ.get('PORT', '8000'), timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  pageindex-cache:
+  pageindex-uploads:

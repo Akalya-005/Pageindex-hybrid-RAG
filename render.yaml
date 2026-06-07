@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: pageindex-hybrid-rag
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    disk:
+      name: pageindex-data
+      mountPath: /app/data
+      sizeGB: 10
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_PARSE_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_CHAT_MODEL
+        value: gemini-2.5-flash
+      - key: EMBEDDING_MODEL
+        value: BAAI/bge-small-en
+      - key: MAX_CHUNK_TOKENS
+        value: "256"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: MAX_UPLOAD_MB
+        value: "50"
+      - key: PERSIST_UPLOADS
+        value: "false"
+      - key: UPLOAD_DIR
+        value: /app/data/workspace_documents
+      - key: STATIC_DIR
+        value: /app/app/static
+      - key: HF_HOME
+        value: /app/data/huggingface
+      - key: TRANSFORMERS_CACHE
+        value: /app/data/huggingface
+      - key: PORT
+        value: "10000"

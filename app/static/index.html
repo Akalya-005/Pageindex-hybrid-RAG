@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PageIndex Hybrid RAG turns complex documents into source-cited, grounded AI answers using FAISS, BM25, BGE embeddings, and Gemini.">
+    <title>PageIndex Hybrid RAG</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/landing.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="#top" aria-label="PageIndex home">
+            <span class="brand-mark">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3 3 7.5l9 4.5 9-4.5L12 3Z"/>
+                    <path d="m3 12 9 4.5 9-4.5"/>
+                    <path d="m3 16.5 9 4.5 9-4.5"/>
+                </svg>
+            </span>
+            <span>PageIndex</span>
+        </a>
+        <nav class="desktop-nav" aria-label="Primary navigation">
+            <a href="#rag">RAG</a>
+            <a href="#workflow">Workflow</a>
+            <a href="#features">Features</a>
+            <a href="#architecture">Architecture</a>
+            <a href="#preview">Preview</a>
+        </nav>
+        <div class="header-actions">
+            <button id="themeToggle" class="icon-button" type="button" aria-label="Toggle theme">
+                <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>
+                </svg>
+            </button>
+            <a class="button button-ghost" href="/app">Open App</a>
+        </div>
+    </header>
+
+    <main id="top">
+        <section class="hero-section">
+            <canvas id="ragCanvas" aria-hidden="true"></canvas>
+            <div class="hero-content reveal">
+                <p class="eyebrow">Enterprise Hybrid RAG Platform</p>
+                <h1>PageIndex Hybrid RAG</h1>
+                <p class="hero-tagline">Grounded document intelligence with explainable, source-cited AI answers.</p>
+                <p class="hero-copy">
+                    Transform PDFs, reports, research papers, and internal knowledge into a searchable AI workspace powered by PageIndex parsing, BGE embeddings, FAISS, BM25, and Gemini.
+                </p>
+                <div class="hero-actions">
+                    <a class="button button-primary" href="/app">
+                        Get Started
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 12h14M13 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                    <a class="button button-secondary" href="#workflow">See Workflow</a>
+                </div>
+                <div class="hero-metrics" aria-label="Platform highlights">
+                    <div><strong>Hybrid</strong><span>FAISS + BM25</span></div>
+                    <div><strong>Grounded</strong><span>Context-only answers</span></div>
+                    <div><strong>Auditable</strong><span>Source citations</span></div>
+                </div>
+            </div>
+            <div class="hero-console reveal" aria-label="Live platform preview">
+                <div class="console-top">
+                    <span></span><span></span><span></span>
+                    <p>retrieval_pipeline.yaml</p>
+                </div>
+                <div class="console-body">
+                    <div class="console-row"><span>01</span><code>document: q1-fy25-earnings.pdf</code></div>
+                    <div class="console-row"><span>02</span><code>parser: PageIndex structural tree</code></div>
+                    <div class="console-row"><span>03</span><code>embeddings: BAAI/bge-small-en</code></div>
+                    <div class="console-row"><span>04</span><code>retrieval: FAISS vector + BM25 keyword</code></div>
+                    <div class="console-row active"><span>05</span><code>answer: grounded with [Source 1]</code></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="rag" class="section">
+            <div class="section-heading reveal">
+                <p class="eyebrow">What Is RAG?</p>
+                <h2>Retrieval-Augmented Generation connects AI answers to your real documents.</h2>
+                <p>
+                    Instead of asking a model to answer from memory, RAG first retrieves the most relevant passages from your document collection, then gives those passages to the model as grounding context.
+                </p>
+            </div>
+            <div class="rag-grid">
+                <article class="info-panel reveal">
+                    <h3>Better than a traditional chatbot</h3>
+                    <p>Traditional chatbots can produce fluent answers without knowing where the information came from. Hybrid RAG searches your documents first, so responses are tied to the material you uploaded.</p>
+                </article>
+                <article class="info-panel reveal">
+                    <h3>Lower hallucination risk</h3>
+                    <p>The model is instructed to answer only from retrieved context. If the evidence is missing, the system can safely say the answer was not found instead of inventing details.</p>
+                </article>
+                <article class="info-panel reveal">
+                    <h3>Transparent by design</h3>
+                    <p>Every answer can reference source passages, helping users inspect claims, compare context, and trust the output in research and enterprise settings.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="workflow" class="section band">
+            <div class="section-heading reveal">
+                <p class="eyebrow">How It Works</p>
+                <h2>From raw documents to source-cited answers.</h2>
+            </div>
+            <div class="workflow">
+                <div class="workflow-step reveal"><span>01</span><strong>Upload Document</strong><p>PDF or Markdown enters the secure processing flow.</p></div>
+                <div class="workflow-step reveal"><span>02</span><strong>PageIndex Parsing</strong><p>Document structure, sections, and page context are extracted.</p></div>
+                <div class="workflow-step reveal"><span>03</span><strong>Structured Chunking</strong><p>Content becomes retrieval-ready segments with metadata.</p></div>
+                <div class="workflow-step reveal"><span>04</span><strong>Embedding Generation</strong><p>BGE embeddings encode semantic meaning for vector search.</p></div>
+                <div class="workflow-step reveal"><span>05</span><strong>FAISS + BM25 Retrieval</strong><p>Dense semantic search combines with exact keyword matching.</p></div>
+                <div class="workflow-step reveal"><span>06</span><strong>Gemini Grounded Response</strong><p>The model answers only from retrieved context.</p></div>
+                <div class="workflow-step reveal"><span>07</span><strong>Source-Cited Answer</strong><p>Users inspect citations and verify supporting passages.</p></div>
+            </div>
+        </section>
+
+        <section id="features" class="section">
+            <div class="section-heading reveal">
+                <p class="eyebrow">Key Features</p>
+                <h2>Built for high-trust document intelligence.</h2>
+            </div>
+            <div class="feature-grid">
+                <article class="feature-card reveal"><span class="feature-icon">H</span><h3>Hybrid Retrieval</h3><p>Combines vector similarity and keyword relevance for stronger recall.</p></article>
+                <article class="feature-card reveal"><span class="feature-icon">G</span><h3>Grounded Responses</h3><p>Context-only generation keeps answers anchored to retrieved evidence.</p></article>
+                <article class="feature-card reveal"><span class="feature-icon">C</span><h3>Source Citations</h3><p>Trace every cited claim back to document sections and pages.</p></article>
+                <article class="feature-card reveal"><span class="feature-icon">D</span><h3>Document Intelligence</h3><p>Understands long, structured, and technical documents.</p></article>
+                <article class="feature-card reveal"><span class="feature-icon">R</span><h3>Real-Time Processing</h3><p>Live ingestion progress for parsing, embedding, and indexing stages.</p></article>
+                <article class="feature-card reveal"><span class="feature-icon">S</span><h3>Enterprise Search</h3><p>Search across reports, policies, papers, and knowledge bases.</p></article>
+                <article class="feature-card reveal"><span class="feature-icon">L</span><h3>Low Hallucination Architecture</h3><p>Fallback behavior reduces unsupported answers when context is missing.</p></article>
+            </div>
+        </section>
+
+        <section id="why" class="section split-section">
+            <div class="section-heading reveal">
+                <p class="eyebrow">Why Hybrid RAG?</p>
+                <h2>Accuracy and explainability where ordinary chat falls short.</h2>
+            </div>
+            <div class="comparison reveal">
+                <div class="comparison-column muted">
+                    <h3>Traditional Chatbot</h3>
+                    <ul>
+                        <li>Answers from model memory</li>
+                        <li>Limited source transparency</li>
+                        <li>Higher hallucination risk</li>
+                        <li>Weak document-level context</li>
+                    </ul>
+                </div>
+                <div class="comparison-column strong">
+                    <h3>Hybrid RAG</h3>
+                    <ul>
+                        <li>Retrieves relevant context first</li>
+                        <li>Shows citations for inspection</li>
+                        <li>Improves accuracy and trust</li>
+                        <li>Combines semantic and keyword search</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="architecture" class="section band">
+            <div class="section-heading reveal">
+                <p class="eyebrow">System Architecture</p>
+                <h2>A clear, auditable RAG pipeline.</h2>
+            </div>
+            <div class="architecture reveal" role="img" aria-label="Documents flow into parsing, chunking, retrieval, Gemini, and final response">
+                <div class="arch-node">Documents</div>
+                <div class="arch-link"></div>
+                <div class="arch-node">Parsing</div>
+                <div class="arch-link"></div>
+                <div class="arch-node">Chunking</div>
+                <div class="arch-link"></div>
+                <div class="arch-node dual">FAISS<br><span>BM25</span></div>
+                <div class="arch-link"></div>
+                <div class="arch-node">Gemini</div>
+                <div class="arch-link"></div>
+                <div class="arch-node">Response</div>
+            </div>
+        </section>
+
+        <section id="use-cases" class="section">
+            <div class="section-heading reveal">
+                <p class="eyebrow">Use Cases</p>
+                <h2>Designed for teams working with dense knowledge.</h2>
+            </div>
+            <div class="use-case-grid">
+                <article class="use-case reveal"><h3>Research Papers</h3><p>Ask grounded questions across long technical PDFs.</p></article>
+                <article class="use-case reveal"><h3>Enterprise Knowledge Bases</h3><p>Turn internal documentation into searchable answers.</p></article>
+                <article class="use-case reveal"><h3>Legal Documents</h3><p>Inspect clauses and citations with transparent evidence.</p></article>
+                <article class="use-case reveal"><h3>Reports</h3><p>Summarize and query financial, operational, or market reports.</p></article>
+                <article class="use-case reveal"><h3>Academic Content</h3><p>Navigate papers, lecture notes, and reference material.</p></article>
+                <article class="use-case reveal"><h3>Internal Documentation</h3><p>Help teams find accurate answers from company sources.</p></article>
+            </div>
+        </section>
+
+        <section id="preview" class="section band">
+            <div class="section-heading reveal">
+                <p class="eyebrow">Dashboard Preview</p>
+                <h2>A focused workspace for ingesting, asking, and verifying.</h2>
+            </div>
+            <div class="preview-grid">
+                <div class="mock-window reveal">
+                    <div class="mock-top"><span></span><span></span><span></span><strong>Upload Interface</strong></div>
+                    <div class="mock-upload"><div></div><p>Drag & Drop Document</p><span>PDF or Markdown</span></div>
+                </div>
+                <div class="mock-window reveal">
+                    <div class="mock-top"><span></span><span></span><span></span><strong>Chat Interface</strong></div>
+                    <div class="mock-chat"><p class="bot">What does the report say about cloud growth?</p><p class="answer">Microsoft Cloud revenue increased. <b>[Source 1]</b></p></div>
+                </div>
+                <div class="mock-window reveal">
+                    <div class="mock-top"><span></span><span></span><span></span><strong>Source Inspection</strong></div>
+                    <div class="mock-source"><label>[Source 1]</label><p>Section and page-level context appears here for verification.</p></div>
+                </div>
+                <div class="mock-window reveal">
+                    <div class="mock-top"><span></span><span></span><span></span><strong>Analytics</strong></div>
+                    <div class="mock-analytics"><i style="--v:82%"></i><i style="--v:64%"></i><i style="--v:38%"></i><i style="--v:74%"></i></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="stack" class="section">
+            <div class="section-heading reveal">
+                <p class="eyebrow">Technology Stack</p>
+                <h2>Production-ready components for retrieval and generation.</h2>
+            </div>
+            <div class="stack-list reveal">
+                <span>FastAPI</span>
+                <span>Gemini</span>
+                <span>FAISS</span>
+                <span>BM25</span>
+                <span>BGE Embeddings</span>
+                <span>PageIndex</span>
+            </div>
+        </section>
+
+        <section class="cta-section">
+            <div class="cta-content reveal">
+                <p class="eyebrow">Ready To Explore</p>
+                <h2>Start exploring your documents with AI.</h2>
+                <p>Upload a document, ask a grounded question, inspect the source, and see how Hybrid RAG turns static content into trusted intelligence.</p>
+                <a class="button button-primary" href="/app">
+                    Start Exploring Your Documents with AI
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 12h14M13 5l7 7-7 7"/>
+                    </svg>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <span>PageIndex Hybrid RAG</span>
+        <a href="/app">Enter Application</a>
+    </footer>
+
+    <script src="/static/landing.js"></script>
+</body>
+</html>

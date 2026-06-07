@@ -1,0 +1,344 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Page Index Vectorless RAG - FAISS + BM25 + Gemini grounded document AI.">
+    <title>Page Index Vectorless RAG</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="dark-mode">
+    <canvas id="appBgCanvas" class="app-bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- Mobile Topbar -->
+    <div class="mobile-topbar">
+        <div class="brand compact">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <span class="brand-title">PageIndex</span>
+        </div>
+        <div class="mobile-topbar-actions">
+            <div id="healthDotMobile" class="health-dot offline" title="System Offline"></div>
+            <button id="themeToggleMobile" class="btn-icon" title="Toggle Theme">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="5"/>
+                    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                </svg>
+            </button>
+            <button id="menuToggle" class="btn-icon menu-toggle" title="Menu" aria-label="Open navigation">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-inner">
+
+                <!-- Brand -->
+                <div class="brand">
+                    <div class="brand-icon">
+                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1>PageIndex</h1>
+                        <span class="badge badge-primary">Enterprise AI</span>
+                    </div>
+                </div>
+
+                <!-- Health Status -->
+                <div class="sidebar-section">
+                    <h3>System Health</h3>
+                    <div class="health-row">
+                        <div id="healthDot" class="health-dot offline"></div>
+                        <span id="healthLabel" class="health-label">Checking...</span>
+                        <span id="healthBadge" class="badge badge-warning">-</span>
+                    </div>
+                </div>
+
+                <!-- Ingested Documents -->
+                <div class="sidebar-section">
+                    <h3>Indexed Documents</h3>
+                    <div id="documentList" class="document-list">
+                        <div class="empty-state">No documents indexed yet.</div>
+                    </div>
+                </div>
+
+                <!-- Pipeline Stats -->
+                <div class="sidebar-section">
+                    <h3>Pipeline Status</h3>
+                    <div class="pipeline-status-cards">
+                        <div class="status-card">
+                            <span class="label">Chunks</span>
+                            <span id="statChunks" class="value">0</span>
+                        </div>
+                        <div class="status-card">
+                            <span class="label">Index Size</span>
+                            <span id="statIndexSize" class="value">0</span>
+                        </div>
+                        <div class="status-card">
+                            <span class="label">Latency</span>
+                            <span id="statLatency" class="value">-</span>
+                        </div>
+                        <div class="status-card">
+                            <span class="label">Docs</span>
+                            <span id="statDocs" class="value">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ingestion Timings -->
+                <div class="sidebar-section" id="diagnosticsSection" style="display:none;">
+                    <h3>Last Ingestion Timings</h3>
+                    <div class="diagnostics-table">
+                        <div class="diag-row"><span class="diag-label">Parsing</span><span class="diag-val" id="diagParsing">-</span></div>
+                        <div class="diag-row"><span class="diag-label">Chunking</span><span class="diag-val" id="diagChunking">-</span></div>
+                        <div class="diag-row"><span class="diag-label">Embedding</span><span class="diag-val" id="diagEmbedding">-</span></div>
+                        <div class="diag-row"><span class="diag-label">FAISS Index</span><span class="diag-val" id="diagFaiss">-</span></div>
+                        <div class="diag-row"><span class="diag-label">BM25 Index</span><span class="diag-val" id="diagBm25">-</span></div>
+                        <div class="diag-row total-row"><span class="diag-label">Total</span><span class="diag-val" id="diagTotal">-</span></div>
+                        <div class="diag-row"><span class="diag-label">Retrieval</span><span class="diag-val" id="diagRetrieval">-</span></div>
+                        <div class="diag-row"><span class="diag-label">LLM</span><span class="diag-val" id="diagLLM">-</span></div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="sidebar-actions">
+                    <button id="clearCacheBtn" class="btn btn-secondary w-full">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                        Flush Cache &amp; Reset
+                    </button>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- Main Viewport -->
+        <main class="main-viewport">
+
+            <header class="header">
+                <div class="header-left">
+                    <h2>Hybrid RAG Control Panel</h2>
+                    <p class="subtitle">FAISS Vector Search | Okapi BM25 | Cross-Encoder Reranking | Gemini 2.5 Flash</p>
+                </div>
+                <div class="header-right desktop-only">
+                    <div id="healthDotDesktop" class="health-dot offline" title="System status"></div>
+                    <button id="themeToggle" class="btn-icon" title="Toggle Theme">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5"/>
+                            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="dashboard-grid">
+
+                <!-- Upload Zone -->
+                <section class="card dropzone-card">
+
+                    <!-- Dropzone (idle state) -->
+                    <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Document upload area">
+                        <input type="file" id="fileInput" accept=".pdf,.md,.markdown" style="display:none;">
+                        <div class="dropzone-inner">
+                            <div class="dropzone-illustration">
+                                <svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <rect x="8" y="4" width="36" height="48" rx="4"/>
+                                    <path d="M36 4v16h16M32 44v-16m0 0l-8 8m8-8l8 8"/>
+                                </svg>
+                            </div>
+                            <h3>Drag &amp; Drop Document</h3>
+                            <p>PDF or Markdown document processing</p>
+                            <div class="dropzone-formats">
+                                <span class="format-pill">PDF</span>
+                                <span class="format-pill">Markdown</span>
+                            </div>
+                            <button id="selectFileBtn" class="btn btn-primary">
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                                </svg>
+                                Choose File
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Upload Progress (active ingestion) -->
+                    <div id="uploadProgress" class="upload-progress-container hidden">
+
+                        <!-- File meta row -->
+                        <div class="file-meta-row">
+                            <div class="file-meta-icon">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                </svg>
+                            </div>
+                            <div class="file-meta-info">
+                                <span class="file-name-label" id="uploadingFileName">document.pdf</span>
+                                <span class="file-size-label" id="uploadingFileSize">-</span>
+                            </div>
+                            <div class="file-meta-right">
+                                <span class="progress-pct" id="progressPct">0%</span>
+                                <span class="eta-badge" id="etaBadge" style="display:none;">ETA -</span>
+                            </div>
+                        </div>
+
+                        <!-- Stage label + spinner -->
+                        <div class="status-label-row">
+                            <div class="spinner" id="processingSpinner"></div>
+                            <span id="uploadStatusText" class="upload-status-text">Initializing pipeline...</span>
+                        </div>
+
+                        <!-- Pipeline stage steps -->
+                        <div class="pipeline-steps-scroll">
+                            <div class="pipeline-steps-track" id="pipelineSteps"></div>
+                        </div>
+
+                        <!-- Progress bar -->
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill" style="width:0%"></div>
+                        </div>
+
+                        <!-- Error banner -->
+                        <div id="errorBanner" class="error-banner hidden">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                                <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                            <span id="errorText">An error occurred.</span>
+                            <button id="retryBtn" class="btn-retry">Retry</button>
+                        </div>
+
+                        <!-- Timeout warning -->
+                        <div id="timeoutWarning" class="timeout-warning hidden">
+                            Large document detected. Processing is still running and may take a few minutes.
+                        </div>
+
+                    </div>
+
+                    <!-- Success banner (shown briefly after ingestion) -->
+                    <div id="successBanner" class="success-banner hidden">
+                        <span class="success-icon">OK</span>
+                        <div class="success-text">
+                            <strong id="successDocName">Document</strong> indexed successfully!
+                            <span id="successChunks" class="success-meta"></span>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- Chat -->
+                <section class="card chat-card">
+                    <div class="card-header">
+                        <h3>Grounded AI Chat</h3>
+                        <span id="pipelineStatusBadge" class="badge badge-warning">Awaiting Document</span>
+                    </div>
+                    <div id="chatMessages" class="chat-messages">
+                        <div class="assistant-message welcome-msg">
+                            <p>Welcome to <strong>PageIndex RAG</strong>. Upload a PDF or Markdown document to begin grounded, citation-backed Q&amp;A.</p>
+                        </div>
+                    </div>
+                    <div id="queryTimingBar" class="query-timing-bar hidden">
+                        <span class="qtb-item" id="qtbRetrieval">Retrieval: -</span>
+                        <span class="qtb-sep">|</span>
+                        <span class="qtb-item" id="qtbLLM">LLM: -</span>
+                        <span class="qtb-sep">|</span>
+                        <span class="qtb-item" id="qtbTotal">Total: -</span>
+                    </div>
+                    <div class="chat-input-container">
+                        <input type="text" id="chatInput" placeholder="Upload a document to start chatting..." disabled aria-label="Chat input">
+                        <button id="sendBtn" class="btn btn-primary" disabled aria-label="Send message">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="22" y1="2" x2="11" y2="13"/>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                            </svg>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Source Inspector -->
+                <section class="card inspection-card">
+                    <div class="card-header">
+                        <h3>Source Inspector</h3>
+                        <span class="badge badge-primary">Grounding</span>
+                    </div>
+                    <div id="citationViewer" class="citation-viewer-empty">
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <circle cx="11" cy="11" r="8"/>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                            </svg>
+                            <p>Click a <strong>[Source N]</strong> tag in a chat response to inspect the exact document passage used to generate the answer.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Quality Gauges -->
+                <section class="card evaluation-card">
+                    <div class="card-header">
+                        <h3>Quality Analytics</h3>
+                        <span class="badge badge-primary">Live</span>
+                    </div>
+                    <div class="eval-grid">
+                        <div class="metric-gauge">
+                            <svg class="gauge-ring" viewBox="0 0 100 100">
+                                <circle class="gauge-bg" cx="50" cy="50" r="40"/>
+                                <circle class="gauge-fill" id="gaugeFaithfulness" cx="50" cy="50" r="40" stroke-dasharray="251" stroke-dashoffset="251"/>
+                            </svg>
+                            <span class="gauge-val" id="valFaithfulness">-%</span>
+                            <span class="gauge-label">Retrieval Precision</span>
+                        </div>
+                        <div class="metric-gauge">
+                            <svg class="gauge-ring" viewBox="0 0 100 100">
+                                <circle class="gauge-bg" cx="50" cy="50" r="40"/>
+                                <circle class="gauge-fill" id="gaugeRelevance" cx="50" cy="50" r="40" stroke-dasharray="251" stroke-dashoffset="251"/>
+                            </svg>
+                            <span class="gauge-val" id="valRelevance">-%</span>
+                            <span class="gauge-label">Retrieval Relevance</span>
+                        </div>
+                        <div class="metric-gauge">
+                            <svg class="gauge-ring" viewBox="0 0 100 100">
+                                <circle class="gauge-bg" cx="50" cy="50" r="40"/>
+                                <circle class="gauge-fill" id="gaugeHallucination" cx="50" cy="50" r="40" stroke-dasharray="251" stroke-dashoffset="251"/>
+                            </svg>
+                            <span class="gauge-val" id="valHallucination">-%</span>
+                            <span class="gauge-label">Hallucination Rate</span>
+                        </div>
+                        <div class="metric-gauge">
+                            <svg class="gauge-ring" viewBox="0 0 100 100">
+                                <circle class="gauge-bg" cx="50" cy="50" r="40"/>
+                                <circle class="gauge-fill" id="gaugeConfidence" cx="50" cy="50" r="40" stroke-dasharray="251" stroke-dashoffset="251"/>
+                            </svg>
+                            <span class="gauge-val" id="valConfidence">-%</span>
+                            <span class="gauge-label">Answer Confidence</span>
+                        </div>
+                    </div>
+                </section>
+
+            </div><!-- /.dashboard-grid -->
+        </main>
+    </div><!-- /.app-container -->
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
+

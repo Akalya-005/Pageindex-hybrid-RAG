@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.env
+cache/
+evaluation_logs/
+results/
+logs/
+*.egg-info/
+dist/
+build/
+.venv/
+tools/
+cloudflared*.log
+workspace_documents/
+*.log

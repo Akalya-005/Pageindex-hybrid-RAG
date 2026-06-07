@@ -1,0 +1,24 @@
+# ── Core PageIndex Dependencies ──
+pymupdf==1.26.4
+PyPDF2==3.0.1
+python-dotenv==1.2.2
+pyyaml==6.0.2
+
+# ── Hybrid RAG Pipeline ──
+google-genai>=2.0.0
+faiss-cpu>=1.7.4
+sentence-transformers>=2.2.0
+rank-bm25>=0.2.2
+numpy>=1.24.0
+
+# ── FastAPI Backend ──
+fastapi>=0.100.0
+uvicorn>=0.22.0
+python-multipart>=0.0.6
+
+# ── Evaluation & Monitoring ──
+psutil>=5.9.0
+
+# ── Optional ──
+# chromadb>=0.4.0
+# openai-agents  # required for examples/agentic_vectorless_rag_demo.py
